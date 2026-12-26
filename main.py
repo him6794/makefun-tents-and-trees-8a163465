@@ -76,6 +76,14 @@ class Solver:
                     m |= 1 << (nr * C + nc)
             self.dom0.append(m)
         self.grid = grid
+        # trees whose domain can ever touch a tent placed at cell `idx`
+        # (the cell itself or any of its 8 neighbours): _place only needs
+        # to clear domains of these trees.
+        self.clear_trees = []
+        for idx in range(R * C):
+            clear = (1 << idx) | self.nbr[idx]
+            self.clear_trees.append(
+                [i for i in range(len(self.trees)) if self.dom0[i] & clear])
         # tree indices that can ever place a tent in each row/column
         self.row_trees = [[i for i in range(len(self.trees))
                            if self.dom0[i] & self.rowmask[ln]]
@@ -98,7 +106,7 @@ class Solver:
         if rem_r[r] < 0 or rem_c[c] < 0:
             return False
         clear = bit | self.nbr[bit.bit_length() - 1]
-        for i in range(len(domains)):
+        for i in self.clear_trees[bit.bit_length() - 1]:
             if not done[i]:
                 domains[i] &= ~clear
         st[4] |= bit
@@ -205,7 +213,8 @@ class Solver:
             def impact(b):
                 clear = b | self.nbr[b.bit_length() - 1]
                 return sum((domains[i] & clear).bit_count()
-                           for i in range(len(domains)) if not done[i])
+                           for i in self.clear_trees[b.bit_length() - 1]
+                           if not done[i])
             cells.sort(key=impact, reverse=True)
         for b in cells:
             child = [list(domains), list(st[1]), list(st[2]),
