@@ -184,7 +184,7 @@ class Solver:
         domains, _, _, done, _ = st
         if all(done):
             return st[4]
-        if not self._matching_ok(st):
+        if False and not self._matching_ok(st):
             return None
         # MRV: undone tree with the smallest domain >= 2
         best_t, best_cnt = -1, 1 << 30
@@ -195,7 +195,6 @@ class Solver:
                     best_t, best_cnt = t, cnt
         if best_t < 0:
             return None
-        # try cells that clear the most other domains first
         cells = []
         m = domains[best_t]
         while m:
@@ -203,7 +202,6 @@ class Solver:
             m ^= b
             cells.append(b)
         if len(cells) > 1:
-            nbrmask = self.nbr[b.bit_length() - 1] if False else None
             def impact(b):
                 clear = b | self.nbr[b.bit_length() - 1]
                 return sum((domains[i] & clear).bit_count()
