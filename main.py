@@ -130,7 +130,7 @@ class Solver:
                 while m:
                     b = m & -m
                     m ^= b
-                    adj = [i for i in range(len(domains))
+                    adj = [i for i in tree_list[ln]
                            if not done[i] and domains[i] & b]
                     if len(adj) == 1:
                         if not self._place(st, adj[0], b):
