@@ -224,7 +224,7 @@ class Solver:
             b = m & -m
             m ^= b
             cells.append(b)
-        if len(cells) > 1:
+        if len(cells) > 2:
             def impact(b):
                 clear = b | self.nbr[b.bit_length() - 1]
                 return sum((domains[i] & clear).bit_count()
