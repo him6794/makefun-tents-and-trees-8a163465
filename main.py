@@ -108,13 +108,14 @@ class Solver:
             return False
         domains[t] = 0
         done[t] = True
-        r, c = divmod(bit.bit_length() - 1, self.C)
+        idx = bit.bit_length() - 1
+        r, c = divmod(idx, self.C)
         rem_r[r] -= 1
         rem_c[c] -= 1
         if rem_r[r] < 0 or rem_c[c] < 0:
             return False
-        clear = bit | self.nbr[bit.bit_length() - 1]
-        for i in self.clear_trees[bit.bit_length() - 1]:
+        clear = bit | self.nbr[idx]
+        for i in self.clear_trees[idx]:
             if not done[i]:
                 domains[i] &= ~clear
         st[4] |= bit
