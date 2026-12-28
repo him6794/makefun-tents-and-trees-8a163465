@@ -132,11 +132,15 @@ class Solver:
             if rem[ln] <= 0:
                 continue
             union = 0
+            over = False
             for i in tree_list[ln]:
                 if not done[i]:
                     union |= domains[i] & line_mask[ln]
                     if union.bit_count() > rem[ln]:
+                        over = True
                         break
+            if over:
+                continue
             cnt = union.bit_count()
             if cnt < rem[ln]:
                 return False
