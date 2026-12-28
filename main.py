@@ -91,6 +91,14 @@ class Solver:
         self.col_trees = [[i for i in range(len(self.trees))
                            if self.dom0[i] & self.colmask[ln]]
                           for ln in range(C)]
+        # tree indices whose initial domain includes each cell
+        self.cell_trees = [[] for _ in range(R * C)]
+        for i, dm in enumerate(self.dom0):
+            mm = dm
+            while mm:
+                b = mm & -mm
+                self.cell_trees[b.bit_length() - 1].append(i)
+                mm ^= b
 
     def _place(self, st, t, bit):
         """Place a tent at `bit` for tree t. st = [domains, rem_r,
@@ -140,7 +148,7 @@ class Solver:
                 while m:
                     b = m & -m
                     m ^= b
-                    adj = [i for i in tree_list[ln]
+                    adj = [i for i in self.cell_trees[b.bit_length() - 1]
                            if not done[i] and domains[i] & b]
                     if len(adj) == 1:
                         if not self._place(st, adj[0], b):
