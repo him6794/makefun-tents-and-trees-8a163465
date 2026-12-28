@@ -126,6 +126,8 @@ class Solver:
             for i in tree_list[ln]:
                 if not done[i]:
                     union |= domains[i] & line_mask[ln]
+                    if union.bit_count() > rem[ln]:
+                        break
             cnt = union.bit_count()
             if cnt < rem[ln]:
                 return False
